@@ -49,7 +49,10 @@ _COMMON_WORDS: dict[str, frozenset[str]] = {
     code: frozenset(words.split())
     for code, words in {
         "en": "the and of to is are was what how why which who does do this that with for",
-        "fr": "de le la les des du au aux en ils elle combien une est et que qui dans pour pas sur quel quelle comment sont",
+        "fr": (
+            "de le la les des du au aux en ils elle combien une est et que qui dans pour pas "
+            "sur quel quelle comment sont"
+        ),
         "es": "de el la los las una es y que en por para del qué cómo cuál con son está",
         "de": "der die das und ist nicht ein eine mit für von wie was wer sind den dem auf",
         "pt": "de o os as uma é e que em não para do da dos com como qual são está",
