@@ -80,7 +80,6 @@ def set_auth_cookies(response: Response, tokens: IssuedTokens, settings: Setting
 
 
 def clear_auth_cookies(response: Response, settings: Settings) -> None:
-    """Expire every session cookie."""
     for key, path in (
         (ACCESS_COOKIE, "/"),
         (REFRESH_COOKIE, settings.refresh_cookie_path),

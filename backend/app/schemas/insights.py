@@ -124,7 +124,6 @@ class InsightRead(BaseModel):
 
     @classmethod
     def build(cls, insight: DocumentInsight) -> InsightRead:
-        """From the ORM row."""
         return cls(
             id=insight.id,
             document_id=insight.document_id,

@@ -28,8 +28,6 @@ logger = logging.getLogger(__name__)
 
 
 class Route(StrEnum):
-    """Answer strategies."""
-
     RAG = "rag"  # simple fact lookup
     SUMMARY = "summary"  # map-reduce over a whole document
     COMPARE = "compare"  # per-document retrieval, comparison table

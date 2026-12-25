@@ -1,6 +1,5 @@
 type Formatter = (value: number, name: string) => string;
 
-/** The parts of a Recharts tooltip payload entry this tooltip reads. */
 interface TooltipEntry {
   dataKey?: unknown;
   name?: unknown;
@@ -8,7 +7,6 @@ interface TooltipEntry {
   color?: string;
 }
 
-/** Tooltip in the app's own card style; values use text colors, swatches carry identity. */
 export function ChartTooltip({
   active,
   payload,

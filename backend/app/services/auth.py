@@ -103,7 +103,6 @@ class AuthService:
         return user
 
     async def update_profile(self, user: User, *, full_name: str | None) -> User:
-        """Change the display name."""
         if full_name is not None:
             user.full_name = full_name
         await self._session.commit()

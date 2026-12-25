@@ -121,7 +121,6 @@ export interface Message {
   route_details: Record<string, unknown>;
   /** Replayed from the semantic answer cache. */
   cached: boolean;
-  /** The current user's rating of this answer. */
   feedback: FeedbackItem | null;
   created_at: string;
 }
@@ -242,7 +241,6 @@ export interface ApiErrorBody {
   error: { code: string; message: string; details?: unknown; request_id?: string | null };
 }
 
-// --- Exam prep and progress ------------------------------------------------------------
 export type Difficulty = "easy" | "medium" | "hard" | "mixed";
 
 export interface PracticeTestCreate {

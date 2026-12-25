@@ -60,7 +60,6 @@ def overview_messages(title: str, text: str) -> list[ChatMessage]:
 
 
 def study_messages(kind: InsightKind, title: str, text: str) -> list[ChatMessage]:
-    """Flashcards, quiz, glossary or mind map."""
     return _messages(STUDY_SYSTEMS[kind], title, text)
 
 

@@ -70,8 +70,6 @@ _MAX_TABLES = 5
 
 @dataclass(frozen=True, slots=True)
 class PlannerLimits:
-    """Route knobs (from settings)."""
-
     summary_batch_tokens: int = 6000
     summary_max_batches: int = 12
     compare_max_documents: int = 4
@@ -97,7 +95,6 @@ class AnswerPlan:
 
     @property
     def num_chunks(self) -> int:
-        """Child chunks behind the sources."""
         return sum(len(s.chunks) for s in self.sources)
 
 
@@ -183,7 +180,6 @@ class AnswerPlanner:
         self._config = config
         self._limits = limits
 
-    # -- shared helpers ---------------------------------------------------------
     async def retrieve(
         self,
         query: str,
@@ -255,7 +251,6 @@ class AnswerPlanner:
                 ranked.append(ref)
         return ranked[:limit], retrieval
 
-    # -- entry point --------------------------------------------------------------
     async def plan(
         self,
         decision: RouteDecision,
@@ -282,7 +277,6 @@ class AnswerPlanner:
         plan.details.setdefault("router", decision.source)
         return plan
 
-    # -- routes -----------------------------------------------------------------
     async def _rag(self, question: str, scope: SearchScope, variants: Sequence[str]) -> AnswerPlan:
         result = await self.retrieve(question, scope, extra=variants)
         return AnswerPlan(

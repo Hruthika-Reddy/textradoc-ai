@@ -9,7 +9,6 @@ import type { AttemptResult } from "@/types/api";
 
 import { formatClock, scoreLabel, scoreTone } from "./shared";
 
-/** The marked test: score, topics to review, and every question with its explanation. */
 export function Results({
   workspaceId,
   result,

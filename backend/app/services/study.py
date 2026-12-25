@@ -154,7 +154,6 @@ class StudyService:
         self._repo = StudyRepository(session)
         self._documents = DocumentRepository(session)
 
-    # --- practice tests --------------------------------------------------------------
     async def create_test(
         self, workspace_id: uuid.UUID, user: User, request: PracticeTestCreate
     ) -> PracticeTest:
@@ -311,7 +310,6 @@ class StudyService:
             raise NotFoundError("Attempt not found.")
         return review(test, attempt)
 
-    # --- flashcards ------------------------------------------------------------------
     async def review_card(
         self, workspace_id: uuid.UUID, document_id: uuid.UUID, user: User, body: FlashcardReviewIn
     ) -> None:
@@ -335,7 +333,6 @@ class StudyService:
         reviews = await self._repo.reviews_for_document(user.id, document_id)
         return [FlashcardReviewRead(front=r.front, known=r.known) for r in reviews]
 
-    # --- overview --------------------------------------------------------------------
     async def overview(self, workspace_id: uuid.UUID, user: User) -> ProgressOverview:
         await self._access.require(workspace_id, user, WorkspaceRole.VIEWER)
         recent = await self._repo.recent_attempts(workspace_id, user.id, limit=TOPIC_ATTEMPTS)

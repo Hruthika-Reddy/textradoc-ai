@@ -52,7 +52,6 @@ class CrossEncoderReranker:
 
     @property
     def name(self) -> str:
-        """Model id."""
         return self._model_name
 
     def _predict(self, query: str, passages: list[str]) -> list[float]:
@@ -74,7 +73,6 @@ class CrossEncoderReranker:
         await anyio.to_thread.run_sync(self._predict, "warm up", ["warm up"])
 
     async def score(self, query: str, passages: Sequence[str]) -> list[float]:
-        """Relevance probabilities."""
         if not passages:
             return []
         return await anyio.to_thread.run_sync(self._predict, query, list(passages))

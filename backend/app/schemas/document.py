@@ -26,7 +26,6 @@ class WorkspaceRead(BaseModel):
 
     @classmethod
     def build(cls, workspace: Workspace, role: WorkspaceRole) -> WorkspaceRead:
-        """From the ORM row plus the membership role."""
         return cls(
             id=workspace.id,
             name=workspace.name,
@@ -59,7 +58,6 @@ class DocumentRead(BaseModel):
 
     @classmethod
     def build(cls, document: Document) -> DocumentRead:
-        """From the ORM row (warnings come from the ingestion metadata)."""
         return cls(
             id=document.id,
             workspace_id=document.workspace_id,

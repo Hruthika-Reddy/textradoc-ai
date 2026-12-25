@@ -17,7 +17,6 @@ class UserRepository:
         self._session = session
 
     async def get(self, user_id: uuid.UUID) -> User | None:
-        """Fetch a user by id."""
         result = await self._session.execute(
             select(User).where(User.id == user_id, User.deleted_at.is_(None))
         )
@@ -31,5 +30,4 @@ class UserRepository:
         return result.scalar_one_or_none()
 
     def add(self, user: User) -> None:
-        """Stage a new user for insert."""
         self._session.add(user)

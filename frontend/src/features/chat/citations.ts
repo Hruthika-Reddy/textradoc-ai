@@ -53,7 +53,6 @@ export function bboxToRect(box: BBox, pageWidthPoints: number, renderedWidth: nu
   };
 }
 
-/** Page the viewer should open first for a citation. */
 export function firstPage(citation: Citation): number {
   return citation.bboxes[0]?.page ?? citation.page ?? 1;
 }

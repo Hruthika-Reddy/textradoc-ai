@@ -130,11 +130,9 @@ class ChatService:
         self._repo = ChatRepository(session)
         self._access = WorkspaceAccess(session)
 
-    # -- threads ----------------------------------------------------------------
     async def create_thread(
         self, workspace_id: uuid.UUID, user: User, title: str | None
     ) -> ChatThread:
-        """New empty thread."""
         await self._access.require(workspace_id, user, WorkspaceRole.VIEWER)
         thread = ChatThread(
             workspace_id=workspace_id, user_id=user.id, title=title or DEFAULT_TITLE
@@ -169,7 +167,6 @@ class ChatService:
     async def rename_thread(
         self, workspace_id: uuid.UUID, thread_id: uuid.UUID, user: User, title: str
     ) -> ChatThread:
-        """Change the title."""
         thread = await self.get_thread(workspace_id, thread_id, user)
         thread.title = title
         await self._session.commit()
@@ -201,7 +198,6 @@ class ChatService:
         body = thread_markdown(thread.title, messages, exported_at=utcnow())
         return body, export_filename(thread.title)
 
-    # -- feedback ---------------------------------------------------------------------
     async def _assistant_message(
         self, workspace_id: uuid.UUID, thread_id: uuid.UUID, message_id: uuid.UUID, user: User
     ) -> Message:
@@ -232,13 +228,11 @@ class ChatService:
     async def clear_feedback(
         self, workspace_id: uuid.UUID, thread_id: uuid.UUID, message_id: uuid.UUID, user: User
     ) -> None:
-        """Withdraw a rating."""
         message = await self._assistant_message(workspace_id, thread_id, message_id, user)
         if not await self._repo.delete_feedback(message.id, user.id):
             raise NotFoundError("You have not rated this answer.")
         await self._session.commit()
 
-    # -- search -----------------------------------------------------------------
     def _retrieval(self, session: AsyncSession) -> RetrievalService:
         return RetrievalService(
             session,
@@ -256,7 +250,6 @@ class ChatService:
             query, build_scope(workspace_id, user, filters)
         )
 
-    # -- ask --------------------------------------------------------------------
     async def prepare_ask(
         self, workspace_id: uuid.UUID, thread_id: uuid.UUID, user: User, request: AskRequest
     ) -> AskContext:
@@ -509,7 +502,6 @@ class ChatService:
                 "error", {"code": "internal_error", "message": "Something went wrong answering."}
             )
 
-    # -- semantic cache -------------------------------------------------------------
     async def _cache_probe(
         self, scope: SearchScope, question: str, language: str
     ) -> tuple[str | None, list[float] | None]:
@@ -591,7 +583,6 @@ class ChatService:
         )
         yield _event("done", {"message": MessageRead.build(message).model_dump(mode="json")})
 
-    # -- persistence --------------------------------------------------------------
     @staticmethod
     def _emit(log: QueryLog) -> None:
         """One structured log line per query (the row in ``query_logs`` has the same data)."""

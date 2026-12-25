@@ -63,7 +63,6 @@ Report incidents to the security team within one hour.
 """
 
 
-# ---------------------------------------------------------------- fakes
 class FakeEmbedder:
     name = "fake-embedder"
     dimension = EMBEDDING_DIM
@@ -128,7 +127,6 @@ class InlineQueue:
             await self.pipeline.run(self.pending.pop(0))
 
 
-# ---------------------------------------------------------------- fixtures
 @pytest.fixture
 def broker() -> InMemoryBroker:
     return InMemoryBroker()
@@ -195,7 +193,6 @@ async def upload(
     )
 
 
-# ---------------------------------------------------------------- tests
 async def test_upload_ingest_and_index(
     app: FastAPI, queue: InlineQueue, broker: InMemoryBroker
 ) -> None:

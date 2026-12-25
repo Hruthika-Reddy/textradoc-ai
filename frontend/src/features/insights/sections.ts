@@ -19,7 +19,6 @@ export interface StudySection {
   hint: string;
 }
 
-/** Insights, each on its own page (/insights/<slug>). */
 export const STUDY_SECTIONS: StudySection[] = [
   {
     slug: "overview",

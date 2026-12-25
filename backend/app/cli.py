@@ -50,7 +50,6 @@ async def seed(options: SeedOptions) -> list[str]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Entry point for ``python -m app.cli``."""
     parser = argparse.ArgumentParser(prog="python -m app.cli")
     commands = parser.add_subparsers(dest="command", required=True)
 

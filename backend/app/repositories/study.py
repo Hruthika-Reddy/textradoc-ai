@@ -28,7 +28,6 @@ class StudyRepository:
     def __init__(self, session: AsyncSession) -> None:
         self._session = session
 
-    # --- practice tests --------------------------------------------------------------
     async def get_test(
         self, workspace_id: uuid.UUID, user_id: uuid.UUID, test_id: uuid.UUID
     ) -> PracticeTest | None:
@@ -90,7 +89,6 @@ class StudyRepository:
         )
         return [(a, t) for a, t in result.all()]
 
-    # --- flashcards ------------------------------------------------------------------
     async def upsert_review(
         self,
         *,

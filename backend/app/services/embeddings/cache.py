@@ -46,12 +46,10 @@ class CachedEmbeddingProvider:
 
     @property
     def name(self) -> str:
-        """Same identity as the wrapped provider."""
         return self._inner.name
 
     @property
     def dimension(self) -> int:
-        """Same dimension as the wrapped provider."""
         return self._inner.dimension
 
     def _key(self, text: str, kind: str) -> str:

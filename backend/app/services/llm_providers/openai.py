@@ -40,18 +40,15 @@ class OpenAIProvider:
 
     @property
     def name(self) -> str:
-        """Provider id."""
         return "openai"
 
     @property
     def model(self) -> str:
-        """Model id."""
         return self._model
 
     async def stream(
         self, messages: Sequence[ChatMessage], options: GenerationOptions
     ) -> AsyncIterator[StreamEvent]:
-        """Stream text, then usage."""
         payload: dict[str, Any] = {
             "model": self._model,
             "messages": [{"role": m.role, "content": m.content} for m in messages],
@@ -92,5 +89,4 @@ class OpenAIProvider:
     async def complete(
         self, messages: Sequence[ChatMessage], options: GenerationOptions
     ) -> Completion:
-        """Whole response."""
         return await collect(self.stream(messages, options))

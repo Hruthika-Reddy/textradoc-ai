@@ -61,7 +61,6 @@ class DocumentRepository:
         return result.scalar_one_or_none()
 
     def add(self, document: Document) -> None:
-        """Stage a new document."""
         self._session.add(document)
 
     async def list_page(
@@ -118,7 +117,6 @@ class DocumentRepository:
         )
 
     async def insert_pages(self, rows: Sequence[dict[str, Any]]) -> None:
-        """Bulk-insert ``document_pages`` rows."""
         if rows:
             await self._session.execute(insert(DocumentPage), list(rows))
 

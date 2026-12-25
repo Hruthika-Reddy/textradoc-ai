@@ -102,7 +102,6 @@ class DocumentService:
         self._documents = DocumentRepository(session)
         self._access = WorkspaceAccess(session)
 
-    # -- create -----------------------------------------------------------------
     async def upload_files(
         self, workspace_id: uuid.UUID, user: User, files: list[IncomingFile]
     ) -> list[UploadOutcome]:
@@ -245,7 +244,6 @@ class DocumentService:
                 )
             )
 
-    # -- read -------------------------------------------------------------------
     async def list_documents(
         self,
         workspace_id: uuid.UUID,
@@ -257,7 +255,6 @@ class DocumentService:
         limit: int = 20,
         offset: int = 0,
     ) -> DocumentPage:
-        """A filtered, paginated listing."""
         await self._access.require(workspace_id, user, WorkspaceRole.VIEWER)
         items, total = await self._documents.list_page(
             workspace_id,
@@ -272,7 +269,6 @@ class DocumentService:
     async def get_document(
         self, workspace_id: uuid.UUID, document_id: uuid.UUID, user: User
     ) -> Document:
-        """One document, or ``NotFoundError``."""
         await self._access.require(workspace_id, user, WorkspaceRole.VIEWER)
         return await self._get(workspace_id, document_id)
 
@@ -298,7 +294,6 @@ class DocumentService:
         await self._session.commit()
         return documents
 
-    # -- update -----------------------------------------------------------------
     async def reprocess(
         self, workspace_id: uuid.UUID, document_id: uuid.UUID, user: User
     ) -> Document:

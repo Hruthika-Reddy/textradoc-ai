@@ -45,7 +45,6 @@ class NoteRead(BaseModel):
 
     @classmethod
     def build(cls, note: PinnedNote, author: str | None) -> NoteRead:
-        """From the ORM row and the author's name."""
         return cls(
             id=note.id,
             workspace_id=note.workspace_id,

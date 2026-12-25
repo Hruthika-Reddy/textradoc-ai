@@ -70,7 +70,6 @@ def get_auth_service(
     settings: SettingsDep,
     email_sender: Annotated[EmailSender, Depends(get_email_sender)],
 ) -> AuthService:
-    """Request-scoped auth service."""
     return AuthService(session, settings, email_sender)
 
 
@@ -78,7 +77,6 @@ AuthServiceDep = Annotated[AuthService, Depends(get_auth_service)]
 
 
 def get_health_service(request: Request) -> HealthService:
-    """Readiness checker over the app's shared clients."""
     return HealthService(request.app.state.db, request.app.state.redis)
 
 
@@ -86,19 +84,16 @@ HealthServiceDep = Annotated[HealthService, Depends(get_health_service)]
 
 
 def get_storage(request: Request) -> Storage:
-    """Blob storage created at startup."""
     storage: Storage = request.app.state.storage
     return storage
 
 
 def get_ingestion_queue(request: Request) -> IngestionQueue:
-    """Background job queue created at startup."""
     queue: IngestionQueue = request.app.state.ingestion_queue
     return queue
 
 
 def get_progress_broker(request: Request) -> ProgressBroker:
-    """Progress pub/sub over the shared Redis client."""
     return RedisProgressBroker(request.app.state.redis)
 
 
@@ -112,7 +107,6 @@ def get_document_service(
     queue: Annotated[IngestionQueue, Depends(get_ingestion_queue)],
     broker: ProgressBrokerDep,
 ) -> DocumentService:
-    """Request-scoped document service."""
     return DocumentService(session, settings, storage, queue, broker)
 
 
@@ -124,7 +118,6 @@ def get_workspace_service(
     settings: SettingsDep,
     email_sender: Annotated[EmailSender, Depends(get_email_sender)],
 ) -> WorkspaceService:
-    """Request-scoped workspace service."""
     return WorkspaceService(session, settings, email_sender)
 
 
@@ -132,7 +125,6 @@ WorkspaceServiceDep = Annotated[WorkspaceService, Depends(get_workspace_service)
 
 
 def get_llm(request: Request) -> FallbackLLM:
-    """The provider chain created at startup."""
     llm: FallbackLLM = request.app.state.llm
     return llm
 
@@ -157,7 +149,6 @@ def get_chat_service(
     embedder: Annotated[EmbeddingProvider, Depends(get_embedder)],
     reranker: Annotated[Reranker | None, Depends(get_reranker)],
 ) -> ChatService:
-    """Request-scoped chat service (answers stream with their own sessions)."""
     cache = None
     if settings.answer_cache_enabled:
         cache = AnswerCache(
@@ -180,7 +171,6 @@ def get_insight_service(
     settings: SettingsDep,
     llm: Annotated[FallbackLLM, Depends(get_llm)],
 ) -> InsightService:
-    """Request-scoped insight service."""
     return InsightService(session, settings, request.app.state.db, llm)
 
 
@@ -245,7 +235,6 @@ CurrentUser = Annotated[User, Depends(get_current_user)]
 
 
 def get_rate_limiter(request: Request, settings: SettingsDep) -> RateLimiter:
-    """Limiter over the shared Redis client."""
     return RateLimiter(
         getattr(request.app.state, "redis", None), enabled=settings.rate_limit_enabled
     )
@@ -287,7 +276,6 @@ def rate_limit(bucket: RateBucket) -> Callable[..., Awaitable[None]]:
 
 
 def get_note_service(session: SessionDep) -> NoteService:
-    """Request-scoped Notes board service."""
     return NoteService(session)
 
 
@@ -297,7 +285,6 @@ NoteServiceDep = Annotated[NoteService, Depends(get_note_service)]
 def get_study_service(
     session: SessionDep, settings: SettingsDep, llm: Annotated[FallbackLLM, Depends(get_llm)]
 ) -> StudyService:
-    """Request-scoped practice tests and progress."""
     return StudyService(session, settings, llm)
 
 

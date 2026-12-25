@@ -30,7 +30,6 @@ export function readCookie(name: string): string | null {
   return match ? decodeURIComponent(match.slice(name.length + 1)) : null;
 }
 
-/** Headers every state-changing request needs. */
 export function csrfHeaders(): Record<string, string> {
   const token = readCookie(CSRF_COOKIE);
   return token ? { [CSRF_HEADER]: token } : {};
@@ -94,7 +93,6 @@ export async function apiFetch(path: string, init: RequestInit = {}, retry = tru
   return response;
 }
 
-/** JSON request helper. ``body`` objects are serialised. */
 export async function api<T>(
   path: string,
   options: Omit<RequestInit, "body"> & { body?: unknown } = {},

@@ -51,12 +51,10 @@ class GeminiProvider:
 
     @property
     def name(self) -> str:
-        """Provider id."""
         return "gemini"
 
     @property
     def model(self) -> str:
-        """Model id."""
         return self._model
 
     def _payload(

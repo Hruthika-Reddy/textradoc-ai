@@ -141,7 +141,6 @@ class InsightGenerator:
         logger.info("document overview generated", extra={"document_id": str(document_id)})
 
     async def generate_study(self, document_id: uuid.UUID, kind: InsightKind) -> None:
-        """Flashcards, quiz, glossary or mind map."""
         document, text = await self._document_text(document_id)
         model_cls = STUDY_MODELS[kind]
         result, model = await self._call(study_messages(kind, document.title, text), model_cls)

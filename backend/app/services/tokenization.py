@@ -29,7 +29,6 @@ class HuggingFaceTokenizer:
         self._tokenizer = RustTokenizer.from_pretrained(model_name)
 
     def count(self, text: str) -> int:
-        """Exact token count."""
         return len(self._tokenizer.encode(text, add_special_tokens=False).ids)
 
 

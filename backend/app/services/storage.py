@@ -45,18 +45,15 @@ class LocalStorage:
         return path
 
     async def put(self, key: str, data: bytes, *, content_type: str) -> None:
-        """Write the file, creating parent directories."""
         await anyio.to_thread.run_sync(self._write, self._path(key), data)
 
     async def get(self, key: str) -> bytes:
-        """Read the whole file."""
         try:
             return await anyio.to_thread.run_sync(self._path(key).read_bytes)
         except FileNotFoundError as exc:
             raise NotFoundError("Stored file not found.") from exc
 
     async def delete(self, key: str) -> None:
-        """Delete the file if present."""
         await anyio.to_thread.run_sync(lambda: self._path(key).unlink(missing_ok=True))
 
     @staticmethod
@@ -75,7 +72,6 @@ class S3Storage:
         self._bucket = bucket
 
     async def put(self, key: str, data: bytes, *, content_type: str) -> None:
-        """Upload an object."""
         await anyio.to_thread.run_sync(
             lambda: self._client.put_object(
                 Bucket=self._bucket, Key=key, Body=data, ContentType=content_type
@@ -83,8 +79,6 @@ class S3Storage:
         )
 
     async def get(self, key: str) -> bytes:
-        """Download an object."""
-
         def _read() -> bytes:
             try:
                 return self._client.get_object(Bucket=self._bucket, Key=key)["Body"].read()
@@ -101,7 +95,6 @@ class S3Storage:
 
 
 def build_storage(settings: Settings) -> Storage:
-    """Create the configured storage backend."""
     if settings.storage_backend == "local":
         return LocalStorage(settings.storage_local_path)
 

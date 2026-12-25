@@ -91,7 +91,6 @@ function SourcesList({ citations }: { citations: Citation[] }) {
   );
 }
 
-/** Follow-ups: a simpler explanation, or a practice test on the cited material. */
 function FollowUpActions({ message, onAsk }: { message: Message; onAsk: (q: string) => void }) {
   const { workspaceId = "" } = useParams();
   const navigate = useNavigate();
@@ -238,7 +237,6 @@ export function MessageList({
   messages: Message[];
   draft: Draft | null;
   onAsk: (q: string) => void;
-  /** Enables feedback and pinning; omitted for read-only renderings. */
   ctx?: MessageContext | null;
 }) {
   return (

@@ -116,7 +116,6 @@ class StructureAwareChunker:
                 drafts.extend(self._children(parent, section.heading_path, group))
         return drafts
 
-    # -- sections ---------------------------------------------------------------
     @staticmethod
     def _sections(blocks: list[Block], root: list[str]) -> list[_Section]:
         sections: list[_Section] = []
@@ -157,7 +156,6 @@ class StructureAwareChunker:
             groups.append(current)
         return groups
 
-    # -- parents ----------------------------------------------------------------
     def _parent(self, heading_path: list[str], blocks: list[Block]) -> ChunkDraft:
         content = "\n\n".join(block_text(b) for b in blocks)
         page_start, page_end = _pages(blocks)
@@ -172,7 +170,6 @@ class StructureAwareChunker:
             bboxes=_bboxes(b.bbox for b in blocks),
         )
 
-    # -- children ---------------------------------------------------------------
     def _children(
         self, parent: ChunkDraft, heading_path: list[str], blocks: list[Block]
     ) -> list[ChunkDraft]:

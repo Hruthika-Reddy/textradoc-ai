@@ -37,5 +37,4 @@ export const GRID = { stroke: "var(--border)", vertical: false } as const;
 /** Rounded data end for vertical bars (anchored at the baseline). */
 export const BAR_RADIUS: [number, number, number, number] = [4, 4, 0, 0];
 
-/** Hover band behind the hovered category. */
 export const CURSOR = { fill: "var(--muted)", opacity: 0.6 };

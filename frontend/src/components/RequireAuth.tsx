@@ -3,7 +3,6 @@ import { Navigate, Outlet, useLocation } from "react-router";
 import { FullPageSpinner } from "@/components/FullPageSpinner";
 import { useCurrentUser } from "@/hooks/useAuth";
 
-/** Renders child routes only for signed-in users. */
 export function RequireAuth() {
   const { data: user, isLoading } = useCurrentUser();
   const location = useLocation();

@@ -109,9 +109,6 @@ def answer_of(events: list[tuple[str, dict[str, object]]]) -> dict[str, object]:
     return message
 
 
-# -- workspaces, roles and invitations ------------------------------------------------------
-
-
 async def test_workspace_lifecycle_and_owner_rules(app: FastAPI) -> None:
     async with make_client(app) as owner:
         personal = await sign_in(owner, "owner@example.com")
@@ -247,9 +244,6 @@ async def test_invitation_link_for_new_account(app: FastAPI, outbox: RecordingEm
         assert refused.status_code == 400
 
 
-# -- feedback, notes and export ------------------------------------------------------------------
-
-
 async def test_feedback_notes_and_export(app: FastAPI) -> None:
     async with make_client(app) as owner, make_client(app) as viewer:
         ws = await sign_in(owner, "notes-owner@example.com")
@@ -335,9 +329,6 @@ async def test_feedback_notes_and_export(app: FastAPI) -> None:
             await owner.delete(f"/api/v1/workspaces/{ws}/notes/{note['id']}")
         ).status_code == 204
         assert (await viewer.get(f"/api/v1/workspaces/{ws}/notes")).json()["total"] == 0
-
-
-# -- semantic cache and rate limits ------------------------------------------------------------
 
 
 async def test_semantic_cache_replays_and_invalidates(app: FastAPI, llm: ScriptedLLM) -> None:

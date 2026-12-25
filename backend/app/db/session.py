@@ -49,5 +49,4 @@ class Database:
         return self.sessionmaker()
 
     async def dispose(self) -> None:
-        """Close every pooled connection."""
         await self.engine.dispose()

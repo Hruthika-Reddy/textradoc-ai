@@ -12,8 +12,6 @@ from app.db.models import User, Workspace, WorkspaceInvitation, WorkspaceMember,
 
 
 class WorkspaceRepository:
-    """Workspaces and their memberships."""
-
     def __init__(self, session: AsyncSession) -> None:
         self._session = session
 
@@ -30,7 +28,6 @@ class WorkspaceRepository:
         return workspace
 
     async def get(self, workspace_id: uuid.UUID) -> Workspace | None:
-        """A live workspace."""
         result = await self._session.execute(
             select(Workspace).where(Workspace.id == workspace_id, Workspace.deleted_at.is_(None))
         )
@@ -62,7 +59,6 @@ class WorkspaceRepository:
         return [(workspace, role) for workspace, role in result.all()]
 
     async def count_owned(self, user_id: uuid.UUID) -> int:
-        """Live workspaces the user owns."""
         result = await self._session.execute(
             select(func.count())
             .select_from(WorkspaceMember)
@@ -75,7 +71,6 @@ class WorkspaceRepository:
         )
         return int(result.scalar_one())
 
-    # -- members ------------------------------------------------------------------
     async def list_members(
         self, workspace_id: uuid.UUID
     ) -> list[tuple[User, WorkspaceRole, datetime]]:
@@ -117,16 +112,12 @@ class WorkspaceRepository:
         return len(rows.all())
 
     def add_member(self, workspace_id: uuid.UUID, user_id: uuid.UUID, role: WorkspaceRole) -> None:
-        """Stage a membership."""
         self._session.add(WorkspaceMember(workspace_id=workspace_id, user_id=user_id, role=role))
 
     async def remove_member(self, member: WorkspaceMember) -> None:
-        """Delete a membership."""
         await self._session.delete(member)
 
-    # -- invitations ----------------------------------------------------------------
     def add_invitation(self, invitation: WorkspaceInvitation) -> None:
-        """Stage an invitation."""
         self._session.add(invitation)
 
     async def list_pending_invitations(
@@ -148,7 +139,6 @@ class WorkspaceRepository:
     async def get_invitation(
         self, workspace_id: uuid.UUID, invitation_id: uuid.UUID
     ) -> WorkspaceInvitation | None:
-        """One invitation of the workspace."""
         result = await self._session.execute(
             select(WorkspaceInvitation).where(
                 WorkspaceInvitation.workspace_id == workspace_id,
@@ -160,7 +150,6 @@ class WorkspaceRepository:
     async def get_invitation_by_hash(
         self, token_hash: str, *, for_update: bool = False
     ) -> WorkspaceInvitation | None:
-        """Look an invitation up by its token hash."""
         stmt = select(WorkspaceInvitation).where(WorkspaceInvitation.token_hash == token_hash)
         if for_update:
             stmt = stmt.with_for_update()

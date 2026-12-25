@@ -66,7 +66,6 @@ class SeedReport:
     notes: list[str] = field(default_factory=list)
 
     def lines(self) -> list[str]:
-        """Human-readable summary."""
         out = [f"Account: {self.email} ({'created' if self.account_created else 'existing'})"]
         if self.generated_password:
             out.append(
@@ -82,8 +81,6 @@ class SeedReport:
 
 @dataclass(frozen=True, slots=True)
 class SeedContent:
-    """The sample files."""
-
     files: list[IncomingFile]
 
     @classmethod
@@ -156,7 +153,6 @@ class DemoSeeder:
             )
         return report
 
-    # --- steps -----------------------------------------------------------------------
     async def _account(self, options: SeedOptions, report: SeedReport) -> User:
         async with self._sessions() as session:
             user = await UserRepository(session).get_by_email(report.email)

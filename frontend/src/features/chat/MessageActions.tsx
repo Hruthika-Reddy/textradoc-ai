@@ -17,11 +17,9 @@ import { messagesKey } from "./useAskStream";
 export interface MessageContext {
   workspaceId: string;
   threadId: string;
-  /** Editors and owners can pin answers to the Notes board. */
   canPin: boolean;
 }
 
-/** Thumbs up/down (with an optional comment) for one answer. */
 export function FeedbackButtons({ message, ctx }: { message: Message; ctx: MessageContext }) {
   const client = useQueryClient();
   const [commenting, setCommenting] = useState(false);
@@ -117,7 +115,6 @@ export function FeedbackButtons({ message, ctx }: { message: Message; ctx: Messa
   );
 }
 
-/** Save an answer to the workspace's Notes board. */
 export function PinButton({ message, ctx }: { message: Message; ctx: MessageContext }) {
   const client = useQueryClient();
   const pin = useMutation({

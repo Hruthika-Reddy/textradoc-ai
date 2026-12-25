@@ -10,7 +10,6 @@ export const ROLE_HINTS: Record<Role, string> = {
 
 const RANK: Record<Role, number> = { viewer: 0, editor: 1, owner: 2 };
 
-/** Whether ``role`` is at least ``minimum``. */
 export function hasRole(role: Role | undefined, minimum: Role): boolean {
   return role !== undefined && RANK[role] >= RANK[minimum];
 }

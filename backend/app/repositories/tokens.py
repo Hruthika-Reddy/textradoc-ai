@@ -25,7 +25,6 @@ class RefreshTokenRepository:
         return result.scalar_one_or_none()
 
     def add(self, token: RefreshToken) -> None:
-        """Stage a new refresh token."""
         self._session.add(token)
 
     async def revoke_family(self, family_id: uuid.UUID, now: datetime) -> None:
@@ -61,7 +60,6 @@ class PasswordResetTokenRepository:
         return result.scalar_one_or_none()
 
     def add(self, token: PasswordResetToken) -> None:
-        """Stage a new reset token."""
         self._session.add(token)
 
     async def invalidate_for_user(self, user_id: uuid.UUID, now: datetime) -> None:

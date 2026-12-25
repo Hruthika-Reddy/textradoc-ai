@@ -53,7 +53,6 @@ class Source:
 
     @property
     def score(self) -> float:
-        """Best child score."""
         return max(c.score for c in self.chunks)
 
     @property
@@ -63,7 +62,6 @@ class Source:
 
     @property
     def page(self) -> int | None:
-        """First page of the best passage."""
         return self.primary.page_start
 
     def citation(self) -> dict[str, Any]:
@@ -101,7 +99,6 @@ class RetrievalResult:
 
     @property
     def num_chunks(self) -> int:
-        """Child chunks used as context."""
         return sum(len(s.chunks) for s in self.sources)
 
 
@@ -141,7 +138,6 @@ class RetrievalConfig:
 
     @classmethod
     def from_settings(cls, settings: Settings) -> RetrievalConfig:
-        """Defaults from the environment."""
         return cls(
             candidates=settings.retrieval_candidates,
             rerank_top_n=settings.rerank_top_n,

@@ -1,5 +1,3 @@
-/** Query keys and small formatting helpers shared by the practice and progress pages. */
-
 export const testsKey = (ws: string) => ["practice-tests", ws] as const;
 export const progressKey = (ws: string) => ["progress", ws] as const;
 

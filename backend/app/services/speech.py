@@ -89,5 +89,4 @@ class FasterWhisperTranscriber:
         )
 
     async def transcribe(self, audio: bytes) -> Transcript:
-        """Recognise speech off the event loop."""
         return await anyio.to_thread.run_sync(self._run, audio)

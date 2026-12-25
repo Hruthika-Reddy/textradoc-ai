@@ -42,7 +42,7 @@ class Settings(BaseSettings):
         case_sensitive=False,
     )
 
-    # --- application -------------------------------------------------------
+    # Application
     app_name: str = "TextraDoc AI"
     environment: Environment = "development"
     api_v1_prefix: str = "/api/v1"
@@ -51,14 +51,14 @@ class Settings(BaseSettings):
     cors_origins: Annotated[list[str], NoDecode] = ["http://localhost:5173"]
     frontend_url: str = "http://localhost:5173"
 
-    # --- data stores ---------------------------------------------------------
+    # Data stores
     database_url: str = "postgresql+asyncpg://documind:documind@localhost:5432/documind"
     db_pool_size: int = 10
     db_max_overflow: int = 20
     db_echo: bool = False
     redis_url: str = "redis://localhost:6379/0"
 
-    # --- auth ----------------------------------------------------------------
+    # Auth
     jwt_secret_key: SecretStr
     jwt_algorithm: Literal["HS256", "HS384", "HS512"] = "HS256"
     jwt_issuer: str = "documind-api"
@@ -70,7 +70,7 @@ class Settings(BaseSettings):
     cookie_samesite: Literal["lax", "strict", "none"] = "lax"
     cookie_domain: str | None = None
 
-    # --- storage & uploads ---------------------------------------------------
+    # Storage & uploads
     storage_backend: Literal["local", "s3"] = "local"
     storage_local_path: str = "./data/uploads"
     s3_bucket: str | None = None
@@ -83,7 +83,7 @@ class Settings(BaseSettings):
     url_fetch_timeout_seconds: float = 20.0
     url_max_bytes: int = 10 * 1024 * 1024
 
-    # --- ingestion -----------------------------------------------------------
+    # Ingestion
     celery_broker_url: str | None = None  # defaults to REDIS_URL
     chunk_size_tokens: int = 500
     chunk_overlap_ratio: float = 0.15
@@ -93,7 +93,7 @@ class Settings(BaseSettings):
     ocr_dpi: int = 300
     ingestion_max_retries: int = 3
 
-    # --- embeddings ----------------------------------------------------------
+    # Embeddings
     embedding_provider: Literal["local", "gemini", "openai"] = "local"
     embedding_model: str = "BAAI/bge-m3"
     embedding_batch_size: int = 32
@@ -105,7 +105,7 @@ class Settings(BaseSettings):
     openai_api_key: SecretStr | None = None
     openai_embedding_model: str = "text-embedding-3-large"
 
-    # --- LLMs (answer generation) ----------------------------------------------
+    # LLMs (answer generation)
     # Tried in order; the next one is used automatically when a provider fails.
     llm_providers: Annotated[list[Literal["gemini", "openai", "ollama"]], NoDecode] = [
         "gemini",
@@ -122,7 +122,7 @@ class Settings(BaseSettings):
     llm_temperature: float = 0.1
     llm_max_output_tokens: int = 1500
 
-    # --- retrieval -------------------------------------------------------------
+    # Retrieval
     retrieval_candidates: int = 30  # per search (dense and keyword)
     rerank_top_n: int = 30  # fused candidates sent to the cross-encoder
     retrieval_top_k: int = 6  # sources given to the LLM (5-8 recommended)
@@ -148,7 +148,7 @@ class Settings(BaseSettings):
     groundedness_check_enabled: bool = True
     chat_history_turns: int = 3
 
-    # --- query router (Phase 5) --------------------------------------------------
+    # Query router
     router_enabled: bool = True  # False: every question uses standard RAG
     summary_map_batch_tokens: int = 6000  # map step: tokens of document text per call
     summary_max_batches: int = 12  # longer documents are sampled evenly
@@ -156,11 +156,11 @@ class Settings(BaseSettings):
     compare_chunks_per_document: int = 3
     multi_hop_max_sub_questions: int = 3
 
-    # --- document insights and study aids -------------------------------------------
+    # Document insights and study aids
     insights_auto_generate: bool = True  # summary/topics/entities after ingestion
     insights_max_input_tokens: int = 12000
 
-    # --- voice ---------------------------------------------------------------------
+    # Voice
     speech_enabled: bool = True
     whisper_model: str = "small"  # tiny, base, small, medium, large-v3 (multilingual)
     whisper_device: str = "cpu"
@@ -168,11 +168,11 @@ class Settings(BaseSettings):
     max_audio_mb: int = 20
     max_audio_seconds: int = 180
 
-    # --- workspaces & collaboration (Phase 6) ----------------------------------------
+    # Workspaces & collaboration
     invitation_ttl_days: int = Field(default=7, ge=1, le=60)
     max_workspaces_per_user: int = Field(default=20, ge=1)
 
-    # --- outgoing email (invitations, password resets) -------------------------------
+    # Outgoing email (invitations, password resets)
     # Email is sent once the host, username and password are all set. Without them the
     # app still works: owners get an invitation link to pass on themselves.
     smtp_host: str | None = None
@@ -181,7 +181,7 @@ class Settings(BaseSettings):
     smtp_password: SecretStr | None = None
     smtp_from: str | None = None  # default: SMTP_USERNAME
 
-    # --- semantic answer cache -------------------------------------------------------
+    # Semantic answer cache
     # A new question whose embedding is this similar to a recently answered one (same
     # workspace, filters, language and document set) replays the stored answer.
     answer_cache_enabled: bool = True
@@ -189,7 +189,7 @@ class Settings(BaseSettings):
     answer_cache_ttl_hours: int = Field(default=24, ge=1)
     answer_cache_max_entries: int = Field(default=200, ge=1, le=2000)
 
-    # --- rate limits ("<count>/<second|minute|hour|day>", per user; auth per IP) -------
+    # Rate limits ("<count>/<second|minute|hour|day>", per user; auth per IP)
     rate_limit_enabled: bool = True
     rate_limit_ask: str = "20/minute"
     rate_limit_upload: str = "30/minute"
@@ -268,12 +268,10 @@ class Settings(BaseSettings):
 
     @property
     def is_production(self) -> bool:
-        """True when running in the production environment."""
         return self.environment == "production"
 
     @property
     def max_upload_bytes(self) -> int:
-        """Per-file upload limit in bytes."""
         return self.max_upload_mb * 1024 * 1024
 
     @property

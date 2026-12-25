@@ -38,12 +38,10 @@ class SentenceTransformerProvider:
 
     @property
     def name(self) -> str:
-        """Cache namespace."""
         return f"local:{self._model_name}"
 
     @property
     def dimension(self) -> int:
-        """Expected vector length."""
         return self._dimension
 
     def _encode(self, texts: list[str]) -> list[list[float]]:
@@ -62,11 +60,9 @@ class SentenceTransformerProvider:
         await anyio.to_thread.run_sync(self._encode, ["warm up"])
 
     async def embed_documents(self, texts: Sequence[str]) -> list[list[float]]:
-        """Embed passages."""
         if not texts:
             return []
         return await anyio.to_thread.run_sync(self._encode, list(texts))
 
     async def embed_query(self, text: str) -> list[float]:
-        """Embed one query."""
         return (await self.embed_documents([text]))[0]

@@ -6,7 +6,6 @@ import type { User } from "@/types/api";
 
 export const ME_KEY = ["auth", "me"] as const;
 
-/** The signed-in user, or null when signed out. */
 export function useCurrentUser() {
   return useQuery<User | null>({
     queryKey: ME_KEY,

@@ -24,8 +24,6 @@ class DocumentStatus(StrEnum):
 
 
 class FileType(StrEnum):
-    """Supported source formats."""
-
     PDF = "pdf"
     DOCX = "docx"
     PPTX = "pptx"
@@ -36,8 +34,6 @@ class FileType(StrEnum):
 
 
 class ChunkType(StrEnum):
-    """What a chunk holds."""
-
     TEXT = "text"
     TABLE = "table"
     IMAGE_CAPTION = "image_caption"
@@ -51,8 +47,6 @@ class ChunkLevel(StrEnum):
 
 
 class MessageRole(StrEnum):
-    """Author of a chat message."""
-
     USER = "user"
     ASSISTANT = "assistant"
     SYSTEM = "system"
@@ -72,8 +66,6 @@ class InsightKind(StrEnum):
 
 
 class QueryStatus(StrEnum):
-    """Outcome of a logged query."""
-
     ANSWERED = "answered"
     NOT_FOUND = "not_found"
     ERROR = "error"

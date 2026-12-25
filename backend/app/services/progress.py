@@ -27,7 +27,6 @@ class ProgressEvent:
     error: str | None = None
 
     def to_json(self) -> str:
-        """Serialise for the wire."""
         return json.dumps(
             {
                 "workspace_id": str(self.workspace_id),
@@ -40,7 +39,6 @@ class ProgressEvent:
 
     @classmethod
     def from_json(cls, raw: str | bytes) -> ProgressEvent:
-        """Parse an event produced by :meth:`to_json`."""
         data = json.loads(raw)
         return cls(
             workspace_id=uuid.UUID(data["workspace_id"]),
@@ -87,11 +85,9 @@ class RedisSubscription:
         self._channel = channel
 
     async def start(self) -> None:
-        """Subscribe to the channel."""
         await self._pubsub.subscribe(self._channel)
 
     async def events(self) -> AsyncIterator[ProgressEvent]:
-        """Yield events as they arrive."""
         async for message in self._pubsub.listen():
             if message.get("type") != "message":
                 continue
@@ -101,7 +97,6 @@ class RedisSubscription:
                 logger.warning("dropping malformed progress event")
 
     async def close(self) -> None:
-        """Unsubscribe and close the connection."""
         await self._pubsub.unsubscribe(self._channel)
         await self._pubsub.aclose()
 
@@ -120,5 +115,4 @@ class RedisProgressBroker:
             logger.warning("failed to publish progress event", exc_info=True)
 
     def subscribe(self, workspace_id: uuid.UUID) -> Subscription:
-        """Subscription to a workspace channel."""
         return RedisSubscription(self._redis, channel_name(workspace_id))

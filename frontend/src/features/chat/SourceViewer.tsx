@@ -180,7 +180,6 @@ function ViewerSpinner() {
   );
 }
 
-/** Right-hand panel showing the cited passage inside its document. */
 export function SourceViewer({ workspaceId }: { workspaceId: string }) {
   const citation = useViewerStore((s) => s.citation);
   const close = useViewerStore((s) => s.close);

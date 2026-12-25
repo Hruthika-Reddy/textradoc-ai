@@ -13,8 +13,6 @@ Role = Literal["system", "user", "assistant"]
 
 @dataclass(frozen=True, slots=True)
 class ChatMessage:
-    """One message of a prompt."""
-
     role: Role
     content: str
 
@@ -32,8 +30,6 @@ class Usage:
 
 @dataclass(slots=True)
 class Completion:
-    """A finished (non-streamed) completion."""
-
     text: str
     usage: Usage
 
@@ -48,8 +44,6 @@ class StreamEvent:
 
 @dataclass(frozen=True, slots=True)
 class GenerationOptions:
-    """Sampling options."""
-
     temperature: float = 0.1
     max_output_tokens: int = 1500
     json_mode: bool = False
@@ -78,8 +72,6 @@ class TransientStreamError(LLMError):
 
 
 class LLMProvider(Protocol):
-    """A chat model."""
-
     @property
     def name(self) -> str:
         """Provider id: ``gemini``, ``openai`` or ``ollama``."""

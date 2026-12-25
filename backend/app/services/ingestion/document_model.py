@@ -68,8 +68,6 @@ class PageInfo:
 
 @dataclass(slots=True)
 class ParsedDocument:
-    """Parser output."""
-
     blocks: list[Block]
     pages: list[PageInfo] = field(default_factory=list)
     title: str | None = None
@@ -78,7 +76,6 @@ class ParsedDocument:
 
     @property
     def text(self) -> str:
-        """All block text, for language detection and sanity checks."""
         return "\n".join(block.text for block in self.blocks if block.text)
 
 

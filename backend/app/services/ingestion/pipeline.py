@@ -119,7 +119,6 @@ class IngestionPipeline:
             message = f"Temporary problem; retrying ({attempt}/{max_attempts})."
             await self._update(info, DocumentStatus.QUEUED, 0, error=message)
 
-    # -- stages -----------------------------------------------------------------
     async def _load(self, document_id: uuid.UUID) -> _DocumentInfo | None:
         async with self._db.session() as session:
             document = await DocumentRepository(session).get_by_id(document_id)

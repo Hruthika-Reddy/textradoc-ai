@@ -39,7 +39,6 @@ class TesseractOcr:
         return True
 
     def recognize(self, image_png: bytes, *, page: int, scale: float) -> list[Block]:
-        """Run Tesseract and group words into paragraphs."""
         import pytesseract
         from PIL import Image
 
@@ -69,7 +68,6 @@ class TesseractOcr:
 def ocr_pdf_pages(
     data: bytes, page_numbers: list[int], engine: OcrEngine, *, dpi: int
 ) -> dict[int, list[Block]]:
-    """Render each listed page to an image and OCR it."""
     import fitz
 
     results: dict[int, list[Block]] = {}

@@ -1,4 +1,3 @@
-/** Typed API calls, grouped by resource. */
 import { api, apiFetch, API_BASE, csrfHeaders, refreshSession } from "@/api/client";
 import type {
   AttemptResult,

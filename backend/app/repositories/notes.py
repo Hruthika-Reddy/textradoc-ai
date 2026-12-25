@@ -18,11 +18,9 @@ class NoteRepository:
         self._session = session
 
     def add(self, note: PinnedNote) -> None:
-        """Stage a new note."""
         self._session.add(note)
 
     async def get(self, workspace_id: uuid.UUID, note_id: uuid.UUID) -> PinnedNote | None:
-        """One note of the workspace."""
         note: PinnedNote | None = await self._session.scalar(
             select(PinnedNote).where(
                 PinnedNote.workspace_id == workspace_id, PinnedNote.id == note_id
@@ -69,7 +67,6 @@ class NoteRepository:
         return [(note, name) for note, name in rows.all()], int(total or 0)
 
     async def author_name(self, note: PinnedNote) -> str | None:
-        """Display name of the note's author."""
         if note.created_by_id is None:
             return None
         name: str | None = await self._session.scalar(
@@ -78,5 +75,4 @@ class NoteRepository:
         return name
 
     async def delete(self, note: PinnedNote) -> None:
-        """Remove a note."""
         await self._session.delete(note)

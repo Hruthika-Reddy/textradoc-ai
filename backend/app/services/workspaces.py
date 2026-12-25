@@ -58,8 +58,6 @@ class InviteOutcome:
 
 
 class WorkspaceService:
-    """Workspace and membership operations, with role checks."""
-
     def __init__(
         self,
         session: AsyncSession,
@@ -73,7 +71,6 @@ class WorkspaceService:
         self._users = UserRepository(session)
         self._access = WorkspaceAccess(session)
 
-    # -- workspaces -------------------------------------------------------------------
     async def list_for_user(self, user: User) -> list[tuple[Workspace, WorkspaceRole]]:
         """Every workspace the user can open, with their role in each."""
         return await self._workspaces.list_for_user(user.id)
@@ -125,7 +122,6 @@ class WorkspaceService:
         workspace.deleted_at = utcnow()
         await self._session.commit()
 
-    # -- members ----------------------------------------------------------------------
     async def list_members(self, workspace_id: uuid.UUID, user: User) -> list[Member]:
         """Everyone in the workspace (any member may see the list)."""
         await self._access.require(workspace_id, user, WorkspaceRole.VIEWER)
@@ -159,7 +155,6 @@ class WorkspaceService:
         await self._workspaces.remove_member(membership)
         await self._session.commit()
 
-    # -- invitations --------------------------------------------------------------------
     async def invite(
         self, workspace_id: uuid.UUID, user: User, email: str, role: WorkspaceRole
     ) -> InviteOutcome:
@@ -262,7 +257,6 @@ class WorkspaceService:
         await self._session.commit()
         return workspace, role
 
-    # -- helpers ------------------------------------------------------------------------
     def _require_settings(self) -> Settings:
         if self._settings is None:  # pragma: no cover - wiring error
             raise RuntimeError("WorkspaceService needs settings for this operation")

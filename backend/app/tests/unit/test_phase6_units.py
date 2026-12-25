@@ -23,8 +23,6 @@ from app.services.rate_limit import RateLimiter
 from app.services.retrieval.scope import SearchScope
 from app.tests.fakes import FakeRedis
 
-# -- rates -------------------------------------------------------------------------------
-
 
 @pytest.mark.parametrize(
     ("text", "expected"),
@@ -38,9 +36,6 @@ def test_parse_rate(text: str, expected: Rate) -> None:
 def test_parse_rate_rejects_bad_values(text: str) -> None:
     with pytest.raises(ValueError):
         parse_rate(text)
-
-
-# -- rate limiter --------------------------------------------------------------------------
 
 
 async def test_limiter_allows_up_to_the_limit_then_reports_retry_after() -> None:
@@ -67,9 +62,6 @@ async def test_limiter_fails_open_and_can_be_disabled() -> None:
     for _ in range(5):
         await disabled.hit("ask", "u", rate)
     assert await RateLimiter(None).hit("ask", "u", rate) == 1
-
-
-# -- answer cache ------------------------------------------------------------------------------
 
 
 def _scope(**overrides: object) -> SearchScope:
@@ -140,9 +132,6 @@ def test_replay_chunks_rebuild_the_text() -> None:
     text = "x" * 130
     assert "".join(replay_chunks(text)) == text
     assert replay_chunks("") == [""]
-
-
-# -- chat export -------------------------------------------------------------------------------
 
 
 def _message(role: MessageRole, content: str, **kwargs: object) -> Message:

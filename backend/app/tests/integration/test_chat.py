@@ -146,7 +146,6 @@ async def new_thread(client: httpx.AsyncClient, ws: str) -> str:
     return thread_id
 
 
-# ---------------------------------------------------------------- retrieval
 async def test_hybrid_search_finds_the_right_passage(app: FastAPI) -> None:
     async with make_client(app) as client:
         ws = await sign_in(client, "ada@example.com")
@@ -241,7 +240,6 @@ async def test_deleted_documents_are_not_retrieved(app: FastAPI) -> None:
         assert all(h["document_title"] != "handbook" for h in result["hits"])
 
 
-# ---------------------------------------------------------------- answers
 async def test_ask_streams_a_grounded_cited_answer(app: FastAPI) -> None:
     async with make_client(app) as client:
         ws = await sign_in(client, "ada@example.com")
@@ -365,7 +363,6 @@ async def test_no_llm_configured_is_503(app: FastAPI) -> None:
     assert response.json()["error"]["code"] == "service_unavailable"
 
 
-# ---------------------------------------------------------------- threads
 async def test_thread_management_and_isolation(app: FastAPI) -> None:
     async with make_client(app) as owner, make_client(app) as other:
         ws = await sign_in(owner, "owner@example.com")

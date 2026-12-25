@@ -1,4 +1,3 @@
-/** Keyboard shortcuts, listed on the settings page. */
 const isMac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
 const MOD = isMac ? "⌘" : "Ctrl";
 

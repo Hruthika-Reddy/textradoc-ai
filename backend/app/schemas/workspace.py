@@ -45,7 +45,6 @@ class MemberRead(BaseModel):
     def build(
         cls, user: User, role: WorkspaceRole, joined_at: datetime, viewer_id: uuid.UUID
     ) -> MemberRead:
-        """From the user row and membership."""
         return cls(
             user_id=user.id,
             email=user.email,
@@ -80,7 +79,6 @@ class InvitationRead(BaseModel):
 
     @classmethod
     def build(cls, invitation: WorkspaceInvitation) -> InvitationRead:
-        """From the ORM row."""
         return cls(
             id=invitation.id,
             email=invitation.email,

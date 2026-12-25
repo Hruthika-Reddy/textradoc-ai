@@ -19,8 +19,6 @@ from app.services.access import WorkspaceAccess
 
 
 class NoteService:
-    """Pin, list, annotate and unpin answers."""
-
     def __init__(self, session: AsyncSession) -> None:
         self._session = session
         self._notes = NoteRepository(session)
@@ -79,14 +77,12 @@ class NoteService:
     async def update_note(
         self, workspace_id: uuid.UUID, note_id: uuid.UUID, user: User, note: str | None
     ) -> tuple[PinnedNote, str | None]:
-        """Change the comment on a pinned answer."""
         pinned = await self._editable(workspace_id, note_id, user)
         pinned.note = note or None
         await self._session.commit()
         return pinned, await self._notes.author_name(pinned)
 
     async def unpin(self, workspace_id: uuid.UUID, note_id: uuid.UUID, user: User) -> None:
-        """Remove from the board."""
         pinned = await self._editable(workspace_id, note_id, user)
         await self._notes.delete(pinned)
         await self._session.commit()

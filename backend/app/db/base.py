@@ -27,8 +27,6 @@ def utcnow() -> datetime:
 
 
 class Base(DeclarativeBase):
-    """Base for all ORM models."""
-
     metadata = MetaData(naming_convention=NAMING_CONVENTION)
     type_annotation_map = {
         datetime: DateTime(timezone=True),
@@ -45,8 +43,6 @@ class UUIDPrimaryKeyMixin:
 
 
 class CreatedAtMixin:
-    """Insert timestamp."""
-
     created_at: Mapped[datetime] = mapped_column(default=utcnow, server_default=func.now())
 
 

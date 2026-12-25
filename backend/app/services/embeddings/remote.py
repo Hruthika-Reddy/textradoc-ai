@@ -113,12 +113,10 @@ class GeminiEmbeddingProvider:
 
     @property
     def name(self) -> str:
-        """Cache namespace."""
         return f"gemini:{self._model}"
 
     @property
     def dimension(self) -> int:
-        """Requested output dimensionality."""
         return self._dimension
 
     async def _embed(self, texts: Sequence[str], task_type: str) -> list[list[float]]:
@@ -144,11 +142,9 @@ class GeminiEmbeddingProvider:
         return vectors
 
     async def embed_documents(self, texts: Sequence[str]) -> list[list[float]]:
-        """Embed passages (``RETRIEVAL_DOCUMENT``)."""
         return await self._embed(texts, "RETRIEVAL_DOCUMENT") if texts else []
 
     async def embed_query(self, text: str) -> list[float]:
-        """Embed a query (``RETRIEVAL_QUERY``)."""
         return (await self._embed([text], "RETRIEVAL_QUERY"))[0]
 
 
@@ -168,16 +164,13 @@ class OpenAIEmbeddingProvider:
 
     @property
     def name(self) -> str:
-        """Cache namespace."""
         return f"openai:{self._model}"
 
     @property
     def dimension(self) -> int:
-        """Requested output dimensionality."""
         return self._dimension
 
     async def embed_documents(self, texts: Sequence[str]) -> list[list[float]]:
-        """Embed passages."""
         if not texts:
             return []
         headers = {"Authorization": f"Bearer {self._api_key}"}
@@ -197,5 +190,4 @@ class OpenAIEmbeddingProvider:
         return vectors
 
     async def embed_query(self, text: str) -> list[float]:
-        """Embed a query."""
         return (await self.embed_documents([text]))[0]

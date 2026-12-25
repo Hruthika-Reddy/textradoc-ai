@@ -47,7 +47,6 @@ class ThreadRead(BaseModel):
 
     @classmethod
     def build(cls, thread: ChatThread) -> ThreadRead:
-        """From the ORM row."""
         return cls(
             id=thread.id,
             workspace_id=thread.workspace_id,
@@ -101,7 +100,6 @@ class FeedbackRead(BaseModel):
 
     @classmethod
     def build(cls, feedback: Feedback) -> FeedbackRead:
-        """From the ORM row."""
         return cls(rating=feedback.rating, comment=feedback.comment, updated_at=feedback.updated_at)
 
 
@@ -131,7 +129,6 @@ class MessageRead(BaseModel):
 
     @classmethod
     def build(cls, message: Message, feedback: Feedback | None = None) -> MessageRead:
-        """From the ORM row (extras live in ``meta``) and the caller's rating."""
         meta = message.meta or {}
         return cls(
             id=message.id,

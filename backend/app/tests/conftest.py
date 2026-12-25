@@ -35,5 +35,4 @@ def make_settings(**overrides: object) -> Settings:
 
 @pytest.fixture
 def settings() -> Settings:
-    """Default test settings."""
     return make_settings()

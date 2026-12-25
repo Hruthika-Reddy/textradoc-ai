@@ -8,7 +8,6 @@ interface Options {
   allowInInputs?: boolean;
 }
 
-/** Register a keyboard shortcut for the lifetime of the component. */
 export function useShortcut(key: string, handler: (event: KeyboardEvent) => void, options: Options = {}): void {
   const saved = useRef(handler);
   useEffect(() => {

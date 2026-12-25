@@ -44,7 +44,6 @@ class FallbackLLM:
 
     @property
     def model(self) -> str:
-        """The primary model."""
         return self._providers[0].model if self._providers else ""
 
     async def stream(

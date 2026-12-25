@@ -20,13 +20,10 @@ def like_pattern(text: str) -> str:
 
 
 class ChatRepository:
-    """Queries for the chat feature. Never commits."""
-
     def __init__(self, session: AsyncSession) -> None:
         self._session = session
 
     def add(self, obj: ChatThread | Message | QueryLog) -> None:
-        """Stage a new row."""
         self._session.add(obj)
 
     async def get_thread(
@@ -99,7 +96,6 @@ class ChatRepository:
         return list(rows), int(total or 0)
 
     async def get_message(self, thread_id: uuid.UUID, message_id: uuid.UUID) -> Message | None:
-        """One message of the thread."""
         message: Message | None = await self._session.scalar(
             select(Message).where(Message.id == message_id, Message.thread_id == thread_id)
         )
@@ -117,7 +113,6 @@ class ChatRepository:
         )
         return list(rows)
 
-    # -- feedback -----------------------------------------------------------------
     async def upsert_feedback(
         self, message_id: uuid.UUID, user_id: uuid.UUID, rating: int, comment: str | None
     ) -> Feedback:
@@ -136,7 +131,6 @@ class ChatRepository:
         return feedback
 
     async def delete_feedback(self, message_id: uuid.UUID, user_id: uuid.UUID) -> bool:
-        """Remove the user's rating; True if there was one."""
         feedback = await self._session.scalar(
             select(Feedback).where(Feedback.message_id == message_id, Feedback.user_id == user_id)
         )

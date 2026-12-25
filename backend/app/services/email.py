@@ -55,20 +55,17 @@ class LoggingEmailSender:
             logger.warning("%s email not sent: SMTP is not configured", kind)
 
     async def send_password_reset(self, *, to: str, reset_url: str) -> None:
-        """Log the reset email."""
         self._log("password reset", to, reset_url)
 
     async def send_invitation(
         self, *, to: str, workspace_name: str, inviter_name: str, invite_url: str
     ) -> bool:
-        """Log the invitation email."""
         self._log("invitation", to, invite_url)
         return False
 
     async def send_added_to_workspace(
         self, *, to: str, workspace_name: str, inviter_name: str, workspace_url: str
     ) -> bool:
-        """Log the notice."""
         self._log("added to workspace", to, workspace_url)
         return False
 
@@ -179,7 +176,6 @@ class SmtpEmailSender:
     async def send_invitation(
         self, *, to: str, workspace_name: str, inviter_name: str, invite_url: str
     ) -> bool:
-        """Send the invitation link."""
         message = build_message(
             sender=self._sender,
             to=to,
@@ -197,7 +193,6 @@ class SmtpEmailSender:
     async def send_added_to_workspace(
         self, *, to: str, workspace_name: str, inviter_name: str, workspace_url: str
     ) -> bool:
-        """Tell an existing user about the new workspace."""
         message = build_message(
             sender=self._sender,
             to=to,
