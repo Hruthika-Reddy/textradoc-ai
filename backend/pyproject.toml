@@ -1,0 +1,114 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "documind-api"
+version = "0.1.0"
+description = "TextraDoc AI - document intelligence platform with retrieval-augmented generation."
+requires-python = ">=3.12"
+dependencies = [
+  "fastapi>=0.115,<1.0",
+  "uvicorn[standard]>=0.32",
+  "pydantic>=2.9",
+  "pydantic-settings>=2.7",
+  "email-validator>=2.2",
+  "sqlalchemy[asyncio]>=2.0.36",
+  "asyncpg>=0.30",
+  "alembic>=1.14",
+  "pgvector>=0.3.6",
+  "redis>=5.2",
+  "argon2-cffi>=23.1",
+  "pyjwt>=2.10",
+  "anyio>=4.6",
+  "httpx>=0.28",
+  "python-multipart>=0.0.12",
+  "sse-starlette>=2.1",
+  "celery[redis]>=5.4",
+  "boto3>=1.35",
+  "tokenizers>=0.20",
+  "pandas>=2.2",  # safe computation over extracted tables (query router)
+  "numpy>=1.26",  # in-memory index for chunk-size experiments
+]
+
+[project.optional-dependencies]
+# Document parsing + OCR: needed by the worker (the API only sniffs file types).
+ingest = [
+  "pymupdf>=1.24",
+  "pdfplumber>=0.11",
+  "python-docx>=1.1",
+  "python-pptx>=1.0",
+  "trafilatura>=1.12",
+  "pytesseract>=0.3.13",
+  "pillow>=10.4",
+]
+# Local embedding model (bge-m3). Pulls in torch.
+ml = ["sentence-transformers>=3.2"]
+# Voice questions (Whisper via CTranslate2; bundles its own ffmpeg through PyAV).
+speech = ["faster-whisper>=1.1"]
+dev = [
+  "pytest>=8.3",
+  "pytest-asyncio>=0.24",
+  "pytest-cov>=6.0",
+  "httpx>=0.28",
+  "testcontainers[postgres]>=4.8",
+  "ruff>=0.8",
+  "mypy>=1.13",
+  "celery-types>=0.22",
+  "boto3-stubs[s3]>=1.35",
+  "pandas-stubs>=2.2",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["app"]
+
+# ---------------------------------------------------------------- ruff
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["app/db/migrations/versions"]
+
+[tool.ruff.lint]
+select = [
+  "E", "W", "F", "I", "N", "UP", "B", "S", "SIM", "RUF", "ASYNC", "PTH", "C4", "PIE", "RET",
+]
+ignore = ["RUF012"]
+
+[tool.ruff.lint.per-file-ignores]
+"app/tests/**" = ["S101", "S105", "S106", "PLR2004"]
+
+# ---------------------------------------------------------------- mypy
+[tool.mypy]
+python_version = "3.12"
+strict = true
+plugins = ["pydantic.mypy"]
+warn_unreachable = true
+exclude = ["app/db/migrations/versions/"]
+
+[[tool.mypy.overrides]]
+module = [
+  "pgvector.*", "testcontainers.*", "fitz.*", "pymupdf.*", "pdfplumber.*", "docx.*",
+  "pptx.*", "faster_whisper.*", "trafilatura.*", "pytesseract.*", "sentence_transformers.*", "tokenizers.*",
+  "sse_starlette.*", "kombu.*",
+]
+ignore_missing_imports = true
+
+[tool.pydantic-mypy]
+init_forbid_extra = true
+init_typed = true
+warn_required_dynamic_aliases = true
+
+# ---------------------------------------------------------------- pytest
+[tool.pytest.ini_options]
+testpaths = ["app/tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+markers = ["integration: needs a real Postgres (testcontainers or TEST_DATABASE_URL)"]
+filterwarnings = ["ignore::DeprecationWarning:testcontainers.*"]
+
+[tool.coverage.run]
+source = ["app"]
+# SQLAlchemy's asyncio layer runs queries in greenlets; without this, code after an
+# awaited query is reported as not covered.
+concurrency = ["greenlet", "thread"]
+omit = ["app/tests/*", "app/db/migrations/*"]

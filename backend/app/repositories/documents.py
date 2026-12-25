@@ -1,0 +1,128 @@
+"""Document, page and chunk persistence."""
+
+from __future__ import annotations
+
+import uuid
+from collections.abc import Sequence
+from typing import Any
+
+from sqlalchemy import delete, func, insert, select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.db.models import Chunk, Document, DocumentPage, DocumentStatus, FileType
+
+TERMINAL_STATUSES = (DocumentStatus.READY, DocumentStatus.FAILED)
+
+
+class DocumentRepository:
+    """Queries always exclude soft-deleted documents and are scoped to a workspace."""
+
+    def __init__(self, session: AsyncSession) -> None:
+        self._session = session
+
+    async def get(self, workspace_id: uuid.UUID, document_id: uuid.UUID) -> Document | None:
+        """A live document in the given workspace."""
+        result = await self._session.execute(
+            select(Document).where(
+                Document.id == document_id,
+                Document.workspace_id == workspace_id,
+                Document.deleted_at.is_(None),
+            )
+        )
+        return result.scalar_one_or_none()
+
+    async def content_fingerprint(self, workspace_id: uuid.UUID) -> str:
+        """Changes whenever any document of the workspace is added, changed or deleted.
+
+        Counts and the latest ``updated_at`` include soft-deleted rows, so a deletion
+        (which stamps ``updated_at``) changes it too.
+        """
+        result = await self._session.execute(
+            select(func.count(), func.max(Document.updated_at)).where(
+                Document.workspace_id == workspace_id
+            )
+        )
+        count, latest = result.one()
+        return f"{count}:{latest.isoformat() if latest else '-'}"
+
+    async def get_by_id(self, document_id: uuid.UUID) -> Document | None:
+        """Any document by id, deleted or not (used by the ingestion worker)."""
+        return await self._session.get(Document, document_id)
+
+    async def get_by_hash(self, workspace_id: uuid.UUID, content_hash: str) -> Document | None:
+        """The live document with this content in the workspace, if any."""
+        result = await self._session.execute(
+            select(Document).where(
+                Document.workspace_id == workspace_id,
+                Document.content_hash == content_hash,
+                Document.deleted_at.is_(None),
+            )
+        )
+        return result.scalar_one_or_none()
+
+    def add(self, document: Document) -> None:
+        """Stage a new document."""
+        self._session.add(document)
+
+    async def list_page(
+        self,
+        workspace_id: uuid.UUID,
+        *,
+        status: DocumentStatus | None,
+        file_type: FileType | None,
+        search: str | None,
+        limit: int,
+        offset: int,
+    ) -> tuple[list[Document], int]:
+        """A page of documents (newest first) and the total matching count."""
+        conditions: list[Any] = [
+            Document.workspace_id == workspace_id,
+            Document.deleted_at.is_(None),
+        ]
+        if status is not None:
+            conditions.append(Document.status == status)
+        if file_type is not None:
+            conditions.append(Document.file_type == file_type)
+        if search:
+            escaped = search.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+            conditions.append(Document.title.ilike(f"%{escaped}%", escape="\\"))
+
+        total = await self._session.scalar(
+            select(func.count()).select_from(Document).where(*conditions)
+        )
+        rows = await self._session.execute(
+            select(Document)
+            .where(*conditions)
+            .order_by(Document.created_at.desc(), Document.id)
+            .limit(limit)
+            .offset(offset)
+        )
+        return list(rows.scalars()), int(total or 0)
+
+    async def list_in_progress(self, workspace_id: uuid.UUID) -> list[Document]:
+        """Documents still being processed (for the SSE snapshot)."""
+        result = await self._session.execute(
+            select(Document).where(
+                Document.workspace_id == workspace_id,
+                Document.deleted_at.is_(None),
+                Document.status.not_in(TERMINAL_STATUSES),
+            )
+        )
+        return list(result.scalars())
+
+    async def delete_derived_data(self, document_id: uuid.UUID) -> None:
+        """Remove chunks and pages, so the document drops out of search immediately."""
+        await self._session.execute(delete(Chunk).where(Chunk.document_id == document_id))
+        await self._session.execute(
+            delete(DocumentPage).where(DocumentPage.document_id == document_id)
+        )
+
+    async def insert_pages(self, rows: Sequence[dict[str, Any]]) -> None:
+        """Bulk-insert ``document_pages`` rows."""
+        if rows:
+            await self._session.execute(insert(DocumentPage), list(rows))
+
+    async def insert_chunks(self, rows: Sequence[dict[str, Any]]) -> None:
+        """Bulk-insert ``chunks`` rows (``content_tsv`` is generated by Postgres)."""
+        if rows:
+            await self._session.execute(insert(Chunk), list(rows))

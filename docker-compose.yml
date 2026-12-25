@@ -1,0 +1,118 @@
+# Local development stack.
+#   docker compose up --build
+# api + Celery `worker` share one image and the uploads volume; `frontend` is the Vite
+# dev server on http://localhost:5173 (it proxies /api to the api service).
+
+name: documind
+
+x-backend: &backend
+  build:
+    context: ./backend
+    args:
+      INSTALL_DEV: "true"
+  image: documind-backend:dev
+  env_file: .env
+  environment:
+    # Inside the compose network the services are reached by name, not localhost.
+    DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-documind}:${POSTGRES_PASSWORD:-documind}@postgres:5432/${POSTGRES_DB:-documind}
+    REDIS_URL: redis://redis:6379/0
+    STORAGE_LOCAL_PATH: /app/data/uploads
+    # /app is read-only for the non-root user: tool caches go to /tmp, so
+    # `docker compose run --rm api pytest | ruff | mypy` work as documented.
+    RUFF_CACHE_DIR: /tmp/ruff-cache
+    MYPY_CACHE_DIR: /tmp/mypy-cache
+    COVERAGE_FILE: /tmp/.coverage
+    PYTEST_ADDOPTS: -p no:cacheprovider
+  volumes:
+    - ./backend/app:/app/app
+    - uploads:/app/data
+    - hf-cache:/app/.cache/huggingface
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-documind}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-documind}
+      POSTGRES_DB: ${POSTGRES_DB:-documind}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # One-shot: applies migrations, then exits. The API waits for it to succeed.
+  migrate:
+    <<: *backend
+    command: ["alembic", "upgrade", "head"]
+    restart: "no"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api:
+    <<: *backend
+    command:
+      ["uvicorn", "app.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000",
+       "--reload", "--reload-dir", "/app/app"]
+    ports:
+      - "8000:8000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+
+  # Runs the ingestion pipeline. The first job downloads bge-m3 (~2.3 GB) into hf-cache.
+  worker:
+    <<: *backend
+    command:
+      ["celery", "-A", "app.workers.celery_app", "worker", "-Q", "ingestion",
+       "--concurrency", "${WORKER_CONCURRENCY:-1}", "--loglevel", "INFO"]
+    healthcheck:
+      disable: true
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+
+  frontend:
+    image: node:22-alpine
+    working_dir: /app
+    command: ["sh", "-c", "npm install --no-audit --no-fund && npm run dev -- --host 0.0.0.0"]
+    environment:
+      VITE_PROXY_TARGET: http://api:8000
+      VITE_USE_POLLING: "1"
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app
+      # Linux packages live in a volume, not in the (OneDrive-synced) project folder.
+      - frontend-node-modules:/app/node_modules
+    depends_on:
+      - api
+
+volumes:
+  pgdata:
+  redisdata:
+  uploads:
+  hf-cache:
+  frontend-node-modules:
